@@ -1,0 +1,5 @@
+{
+  "name": "cc-plugin",
+  "owner": { "name": "Cagri Yucel" },
+  "plugins": [{ "name": "cc", "source": "./" }]
+}
