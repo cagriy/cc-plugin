@@ -1,6 +1,6 @@
 {
   "name": "cc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Session-scoped /cc-model and /cc-effort that accept the cache confirmation, and /cc-clear that runs a follow-up action after clearing.",
   "author": { "name": "Cagri Yucel" }
 }
