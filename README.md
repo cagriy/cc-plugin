@@ -26,20 +26,19 @@ Plugin skills are namespaced by plugin name, so they are typed `/cc:<skill>`.
 
 ## Install
 
-The repository is its own marketplace (`cc-plugin`). Local scope, for one project:
+From the [ai-tools](https://github.com/cagriy/ai-tools) marketplace:
 
 ```
-claude plugin marketplace add /path/to/cc-plugin --scope local
-claude plugin install cc@cc-plugin --scope local
+/plugin marketplace add cagriy/ai-tools
+/plugin install cc@ai-tools
 ```
 
-The plugin is read from the folder: after an edit, run `/reload-plugins`. To try it without installing: `claude --plugin-dir /path/to/cc-plugin`.
-
-Built and tested on Claude Code 2.1.312. Mods are early access; the API may change between releases.
+Built and tested on Claude Code 2.1.322. Mods are early access; the API may change between releases.
 
 ## Develop
 
 ```
+claude --plugin-dir .         # run with this folder's copy
 claude plugin validate .
 claude plugin test .
 npx -p typescript tsc -p .   # types laid by the engine in .claude-plugin/types once loaded
