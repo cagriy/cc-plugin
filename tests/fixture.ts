@@ -1,4 +1,4 @@
-import type { CommandSpec, McpToolResult, On, RegisteredToolSpec } from 'claude-code'
+import type { CommandSpec, On, RegisteredToolSpec } from 'claude-code'
 import type { Engine } from 'claude-code/testing'
 import { mock } from 'claude-code/testing'
 
@@ -97,12 +97,16 @@ export function typed($: Engine, name: string, args = '') {
 }
 
 // A call of the relaunch tool as the model makes one; `agentId` names the
-// subagent's loop it came from.
+// subagent's loop it came from. A refusal is a deny, which the model reads as
+// an error result. The engine takes a registered tool's result only as a
+// string, an array of content blocks or nothing, and the mocked engine does not
+// check, so this does.
 export async function relaunch($: Engine, input: { command?: unknown; model?: unknown; effort?: unknown; agentId?: string }) {
-  const { result } = await $.tool.call({ tool: 'mcp__cc__relaunch', ...input })
-  const { content, isError } = result as McpToolResult
+  const answer = await $.tool.call({ tool: 'mcp__cc__relaunch', ...input })
+  if (typeof answer.deny === 'string') return { text: answer.deny, isError: true }
+  if (typeof answer.result !== 'string') throw new Error(`result the engine would refuse: ${JSON.stringify(answer.result)}`)
 
-  return { text: content.map(block => block.text).join('\n'), isError }
+  return { text: answer.result, isError: false }
 }
 
 export function preModelSwitch(isWarm: boolean) {

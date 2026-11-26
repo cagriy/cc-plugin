@@ -50,12 +50,18 @@ function start($: Engine, on: On, setup: Setup = {}) {
 test('a valid call is acknowledged as queued in the same turn', async ($, on) => {
   start($, on, { commands: ['dev:feature-plan'] })
 
-  const { result } = await $.tool.call({ tool: 'mcp__cc__relaunch', model: 'opus', effort: 'xhigh', command: PLAN })
+  const answer = await $.tool.call({ tool: 'mcp__cc__relaunch', model: 'opus', effort: 'xhigh', command: PLAN })
 
-  expect(result).toStrictEqual({
-    content: [{ type: 'text', text: `cc: queued relaunch — clear, model opus, effort xhigh, then ${PLAN}` }],
-    isError: false,
-  })
+  // A plain string: the engine refuses an MCP-style `{ content, isError }` object.
+  expect(answer).toStrictEqual({ result: `cc: queued relaunch — clear, model opus, effort xhigh, then ${PLAN}` })
+})
+
+test('a refused call is a deny, which the model reads as an error result', async ($, on) => {
+  start($, on, { commands: ['dev:feature-plan'] })
+
+  const answer = await $.tool.call({ tool: 'mcp__cc__relaunch', command: 'nope' })
+
+  expect(answer).toStrictEqual({ deny: 'cc: refused — command must start with /' })
 })
 
 test('once the turn ends it clears, switches, runs the command and keeps the saved defaults', async ($, on) => {

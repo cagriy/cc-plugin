@@ -51,7 +51,9 @@ export const register: Register = on => {
   on('tool.call', { tool: 'mcp__cc__relaunch' }, async ($, e) => {
     const text = await answerRelaunch($, e)
 
-    return { result: { content: [{ type: 'text', text }], isError: !text.startsWith('cc: queued') } }
+    // The engine takes a registered tool's result only as a string, an array of
+    // content blocks or nothing; a refusal is a deny, read as an error result.
+    return text.startsWith('cc: queued') ? { result: text } : { deny: text }
   })
 
   on('command.run', { command: ['cc-model', 'cc-effort', 'cc-clear'] }, async ($, e) => ({

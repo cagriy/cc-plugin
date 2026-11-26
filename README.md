@@ -27,7 +27,7 @@ Claude Code plugin with three commands that change the current session only, and
 
 A valid call answers in the same turn with `cc: queued relaunch — clear[, model <model>][, effort <effort>], then <command>`. Once the turn ends it runs `/clear`, then `/model` and `/effort` when given, then the command with its arguments intact. No dialog appears, and the saved defaults are kept.
 
-Any other call queues nothing and answers with the first of these that applies:
+Any other call queues nothing and answers, as an error result, with the first of these that applies:
 
 1. `cc: refused — main session only`: called from a subagent, teammate or workflow agent.
 2. `cc: refused — a relaunch is already queued`: one relaunch at a time, until it has run.
