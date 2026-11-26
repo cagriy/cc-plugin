@@ -1,4 +1,4 @@
-import type { On } from 'claude-code'
+import type { CommandSpec, On } from 'claude-code'
 import type { Engine } from 'claude-code/testing'
 import { mock } from 'claude-code/testing'
 
@@ -6,10 +6,11 @@ export const SETTINGS = '/cfg/settings.json'
 
 // Stands in for the engine beneath the plugin: a settings file in memory, the
 // built-in /model and /effort writing to it as an interactive session does,
-// and a record of every command, prompt and transcript line. `writeDenied`
-// refuses every settings write with that reason.
-export function engine(on: On, files: Record<string, string>, options: { writeDenied?: string } = {}) {
-  const seen = { ran: [] as string[], prompts: [] as string[], logs: [] as string[] }
+// and a record of every command, prompt, transcript line and registered
+// command. `writeDenied` refuses every settings write with that reason;
+// `denyRegister` refuses registering that name.
+export function engine(on: On, files: Record<string, string>, options: { writeDenied?: string; denyRegister?: string } = {}) {
+  const seen = { ran: [] as string[], prompts: [] as string[], logs: [] as string[], registered: [] as CommandSpec[] }
   const model = { id: 'claude-opus-5-5' }
   const save = (patch: Record<string, unknown>) => {
     const old = files[SETTINGS] === undefined ? {} : JSON.parse(files[SETTINGS])
@@ -41,6 +42,13 @@ export function engine(on: On, files: Record<string, string>, options: { writeDe
   })
   on('skill.prompt', (_, e) => ({ text: `engine: ${e.text}` }))
   on('classic.PreModelSwitch', () => ({}))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('command.register', (_, e) => {
+    if (e.name === options.denyRegister) return { deny: 'blocked' }
+    seen.registered.push(e)
+
+    return { value: { command: e.name } }
+  })
 
   return { seen, model, save }
 }
@@ -53,6 +61,11 @@ export function skill($: Engine, name: string, args = '') {
     source: 'plugin',
     pluginName: 'cc',
   })
+}
+
+// A command run as the person typed it at the prompt.
+export function typed($: Engine, name: string, args = '') {
+  return $.command.run({ command: name, args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
 }
 
 export function preModelSwitch(isWarm: boolean) {

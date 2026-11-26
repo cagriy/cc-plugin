@@ -1,5 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 import { later } from './jobs'
+import { displayCommand, splitCommand } from './request'
 import { reportSwitch, switchForSession } from './switch'
 
 const MODEL_USAGE = 'Usage: /cc-model <model>: an alias (opus, sonnet, haiku, …) or a full model id'
@@ -19,15 +20,19 @@ export function requestOf(text: string) {
   return request === '$ARGUMENTS' ? '' : request
 }
 
-// The skill path's replies are read by the model, so they ask it to answer.
-export async function startTyped($: EngineInterface, name: string, request: string, via: 'skill'): Promise<string> {
-  if (name === 'cc-model' && request === '') return `Model: ${await $.session.model()}\n${MODEL_USAGE}`
-  if (name === 'cc-effort' && request === '') return EFFORT_USAGE
-  later($, () => runOwn($, name, request))
-  if (name === 'cc-model') return `Switching this session's model to ${request}, for this session only. Reply in one line saying so.`
-  if (name === 'cc-effort') return `Setting this session's effort to ${request}, for this session only. Reply in one line saying so.`
+// The skill path's replies are read by the model, so they ask it to answer;
+// the command path's are read by the person.
+export async function startTyped($: EngineInterface, name: string, request: string, via: 'skill' | 'command'): Promise<string> {
+  const action = request.trim()
+  if (name === 'cc-model' && action === '') return `Model: ${await $.session.model()}\n${MODEL_USAGE}`
+  if (name === 'cc-effort' && action === '') return EFFORT_USAGE
+  later($, () => runOwn($, name, action))
+  const reply = (text: string) => (via === 'skill' ? `${text} Reply in one line saying so.` : text)
+  if (name === 'cc-model') return reply(`Switching this session's model to ${action}, for this session only.`)
+  if (name === 'cc-effort') return reply(`Setting this session's effort to ${action}, for this session only.`)
+  if (action === '') return reply('Clearing the context.')
 
-  return request === '' ? 'Clearing the context. Reply in one line saying so.' : `Clearing the context, then running: ${request}. Reply in one line saying so.`
+  return reply(`Clearing the context, then running: ${via === 'command' ? displayCommand(action) : action}.`)
 }
 
 // Runs commands, so only from a job (`later`).
@@ -52,11 +57,9 @@ export async function clearThen($: EngineInterface, action: string): Promise<voi
     return
   }
 
-  const [, name = '', rest = ''] = /^\/(\S+)\s*([\s\S]*)$/.exec(action) ?? []
-  const bare = name.replace(/^cc:/, '')
-  const args = rest.trim()
+  const { name, args } = splitCommand(action)
   // This plugin's own skills are not commands, so they run here.
-  if (isOwn(name)) return runOwn($, bare, args)
+  if (isOwn(name)) return runOwn($, name.replace(/^cc:/, ''), args)
 
   await $.command.run({ command: name, args })
 }
