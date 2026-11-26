@@ -8,8 +8,20 @@ const EFFORT_USAGE = 'Usage: /cc-effort <low|medium|high|xhigh|max|auto>'
 
 export const OWN: readonly string[] = ['cc-model', 'cc-effort', 'cc-clear']
 
+// Each skill's typed command. The engine refuses to register a command whose
+// name one of the plugin's own skills holds, so the two never share a name.
+const SKILLS: ReadonlyMap<string, string> = new Map([
+  ['switch-model', 'cc-model'],
+  ['set-effort', 'cc-effort'],
+  ['clear-and-run', 'cc-clear'],
+])
+
 export function isOwn(name: string) {
-  return OWN.includes(name.replace(/^cc:/, ''))
+  return OWN.includes(name)
+}
+
+export function commandOfSkill(skill: string): string | undefined {
+  return SKILLS.get(skill.replace(/^cc:/, ''))
 }
 
 // What follows `Request:` in the skill body, every line of it; nothing when no
@@ -58,8 +70,8 @@ export async function clearThen($: EngineInterface, action: string): Promise<voi
   }
 
   const { name, args } = splitCommand(action)
-  // This plugin's own skills are not commands, so they run here.
-  if (isOwn(name)) return runOwn($, name.replace(/^cc:/, ''), args)
+  // This plugin's own commands skip its own hook when it runs them, so they run here.
+  if (isOwn(name)) return runOwn($, name, args)
 
   await $.command.run({ command: name, args })
 }

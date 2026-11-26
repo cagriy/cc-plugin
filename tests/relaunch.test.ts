@@ -209,12 +209,12 @@ test('a relaunch into the plugin own commands runs them in-process, unchecked', 
 
   const effort = await relaunch($, { command: '/cc-effort high' })
   await clock.settle()
-  const model = await relaunch($, { command: '/cc:cc-model sonnet' })
+  const model = await relaunch($, { command: '/cc-model sonnet' })
   await clock.settle()
 
   expect([effort.text, model.text]).toEqual([
     'cc: queued relaunch — clear, then /cc-effort high',
-    'cc: queued relaunch — clear, then /cc:cc-model sonnet',
+    'cc: queued relaunch — clear, then /cc-model sonnet',
   ])
   expect(seen.ran).toEqual(['/clear', '/effort high', '/clear', '/model sonnet'])
   expect(JSON.parse(files[SETTINGS] ?? '')).toEqual(SAVED)

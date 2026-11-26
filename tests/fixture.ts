@@ -77,6 +77,10 @@ export function engine(
   return { seen, model, save }
 }
 
+// Each typed command's model-invoked skill. The names differ because the engine
+// refuses to register a command whose name one of the plugin's skills holds.
+export const SKILL_OF = { 'cc-model': 'switch-model', 'cc-effort': 'set-effort', 'cc-clear': 'clear-and-run' } as const
+
 // A skill run as the person typed it: the body's `Request: $ARGUMENTS` line.
 export function skill($: Engine, name: string, args = '') {
   return $.skill.prompt({

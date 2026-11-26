@@ -2,7 +2,7 @@ import type { CommandSpec, Register, ToolSpec } from 'claude-code'
 import { messageOf } from './jobs'
 import { answerRelaunch } from './relaunch'
 import { acceptOwnSwitch } from './switch'
-import { isOwn, requestOf, startTyped } from './typed'
+import { commandOfSkill, requestOf, startTyped } from './typed'
 
 // No `isDeferred`, so the tool waits behind ToolSearch; no `required` or
 // `enum`, so a bad input reaches the plugin's own refusal lines.
@@ -61,9 +61,10 @@ export const register: Register = on => {
   on('classic.PreModelSwitch', async ($, e, next) => acceptOwnSwitch(e, await next(e))).catch(($, e, next) => next(e))
 
   on('skill.prompt', async ($, e, next) => {
+    const command = commandOfSkill(e.skill)
     // A personal skill of the same name is not this plugin's.
-    if (e.pluginName !== 'cc' || !isOwn(e.skill)) return next(e)
+    if (e.pluginName !== 'cc' || command === undefined) return next(e)
 
-    return { text: await startTyped($, e.skill.replace(/^cc:/, ''), requestOf(e.text), 'skill') }
+    return { text: await startTyped($, command, requestOf(e.text), 'skill') }
   })
 }

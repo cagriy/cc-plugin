@@ -56,7 +56,7 @@ async function relaunchSteps($: EngineInterface, plan: RelaunchPlan, shown: stri
   if (plan.effort !== undefined) await switchOrSay($, 'effort', plan.effort)
   try {
     // This plugin's own commands skip its own hook when it runs them, so they run here.
-    if (isOwn(plan.name)) await runOwn($, plan.name.replace(/^cc:/, ''), plan.args)
+    if (isOwn(plan.name)) await runOwn($, plan.name, plan.args)
     else await $.command.run({ command: plan.name, args: plan.args })
   } catch (error) {
     $.ui.log(`cc: could not run ${shown} — ${messageOf(error)}.`)

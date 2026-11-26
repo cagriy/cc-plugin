@@ -52,7 +52,7 @@ Add the stage profiles and handover mode you want. Without the tool, dev-skills 
 ## How
 
 - **Commands.** The plugin registers `/cc-model`, `/cc-effort` and `/cc-clear` at session start and serves them from its `command.run` hook. Typed mid-turn, a command waits for the turn to end. A command or the tool that fails to register prints `cc: could not register <name>: <message>`; the session goes on without it.
-- **Skills, model-only.** `cc:cc-model`, `cc:cc-effort` and `cc:cc-clear` are out of your typeahead; the model runs one when you ask it to. The `skill.prompt` hook reads what follows the skill's `Request:` and does the work. Above that line each skill carries a fallback: where the hook does not run, the model tells you to type the command and changes nothing.
+- **Skills, model-only.** `cc:switch-model`, `cc:set-effort` and `cc:clear-and-run` are out of your typeahead; the model runs one when you ask it to. They cannot share the commands' names: Claude Code refuses to register a command whose name one of the plugin's skills holds. The `skill.prompt` hook reads what follows the skill's `Request:` and does the work. Above that line each skill carries a fallback: where the hook does not run, the model tells you to type the command and changes nothing.
 - **Cache confirmation.** With a warm prompt cache, `/model` asks before switching. While its own switch runs, the plugin answers the `PreModelSwitch` hook with `allow` and reports the quoted rebuild cost. Other hooks' denials stand. Switches the plugin did not start are untouched. A relaunch clears first, so its cache is cold and no dialog appears.
 - **Session only.** Interactive `/model` and `/effort` save the choice as the default for new sessions. The plugin snapshots `model`, `effortLevel` and `modelSettings` in `$CLAUDE_CONFIG_DIR/settings.json` (default `~/.claude/settings.json`) and puts back the keys the switch changed. If that write fails, one line names each changed key and its new value.
 - **Deferred run.** A command, skill or the tool answers first; the work runs once the turn has ended, one job at a time.
@@ -76,4 +76,5 @@ claude --plugin-dir .         # run with this folder's copy
 claude plugin validate .
 claude plugin test .
 npx -p typescript tsc -p .   # types laid by the engine in .claude-plugin/types once loaded
+claude -p --plugin-dir . /cc-model   # live check: prints the usage line; the mocked tests cannot see a refused registration
 ```

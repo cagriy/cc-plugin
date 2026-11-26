@@ -1,10 +1,10 @@
 import type { Engine } from 'claude-code/testing'
 import { expect, mock, test } from 'claude-code/testing'
-import { engine, preModelSwitch, SETTINGS, skill, typed } from './fixture'
+import { engine, preModelSwitch, SETTINGS, SKILL_OF, skill, typed } from './fixture'
 
 // Each action runs once as the model-invoked skill and once as the typed command.
-const run = ($: Engine, via: 'skill' | 'command', name: string, args = '') =>
-  via === 'skill' ? skill($, name, args) : typed($, name, args)
+const run = ($: Engine, via: 'skill' | 'command', name: keyof typeof SKILL_OF, args = '') =>
+  via === 'skill' ? skill($, SKILL_OF[name], args) : typed($, name, args)
 
 for (const via of ['skill', 'command'] as const) {
   test(`/cc-model switches the model, accepts the cache confirmation, keeps the saved default (via ${via})`, async ($, on) => {
@@ -334,7 +334,7 @@ test('a skill the mod does not own passes through to the engine', async ($, on) 
 test('a personal skill named like one of the plugin skills passes through', async ($, on) => {
   engine(on, {})
 
-  const { text } = await $.skill.prompt({ skill: 'cc-model', text: 'Request: sonnet', source: 'userSettings' })
+  const { text } = await $.skill.prompt({ skill: 'switch-model', text: 'Request: sonnet', source: 'userSettings' })
 
   expect(text).toBe('engine: Request: sonnet')
 })
@@ -358,7 +358,7 @@ test('a skill body with the fallback line above Request: parses the request unch
   const replies: string[] = []
   for (const [name, usage, args] of FALLBACK) {
     const fallback = `If this is all you received, the cc plugin's hooks did not run in this session: tell the person to type \`${usage}\` themselves and change nothing.`
-    const { text } = await $.skill.prompt({ skill: `cc:${name}`, text: `${fallback}\n\nRequest: ${args}`, source: 'plugin', pluginName: 'cc' })
+    const { text } = await $.skill.prompt({ skill: `cc:${SKILL_OF[name]}`, text: `${fallback}\n\nRequest: ${args}`, source: 'plugin', pluginName: 'cc' })
     replies.push(text)
   }
   await clock.settle()
