@@ -1,6 +1,6 @@
 {
   "name": "cc",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Session-scoped /cc-model and /cc-effort that accept the cache confirmation, /cc-clear that runs a follow-up action after clearing, and the mcp__cc__relaunch tool that, after the turn, clears, optionally switches model and effort, then runs a command.",
   "author": { "name": "Cagri Yucel" }
 }
