@@ -1279,7 +1279,7 @@
     <section class="panel" role="tabpanel"
              id="panel-implementation" aria-labelledby="tab-implementation" hidden>
       <p class="section-timestamp">Updated 2026-11-26 06:32 UTC</p>
-      <!-- usage:IMPLEMENTATION_USAGE_CHIP --><!-- /usage:IMPLEMENTATION_USAGE_CHIP -->
+      <!-- usage:IMPLEMENTATION_USAGE_CHIP --><span class="chip usage">55m 35s · 236,128 out · 118.2 tok/s · $17.89</span><!-- /usage:IMPLEMENTATION_USAGE_CHIP -->
       <article class="panel-section">
         <h2 class="section-label">Highlights</h2>
         <div class="bullets"><ul>
@@ -1294,7 +1294,35 @@
           <li>Final stage commit: 15113ea</li>
           <li>Pending: hands-on acceptance under Max and Team profiles</li>
         </ul></div>
-        <!-- usage:IMPLEMENTATION_USAGE --><!-- /usage:IMPLEMENTATION_USAGE -->
+        <!-- usage:IMPLEMENTATION_USAGE --><div class="usage-pair">
+<table class="usage">
+<thead><tr><th>Metric</th><th>Main</th><th>Subagents</th><th>Total</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">Time</td></tr>
+<tr><td>elapsed</td><td>—</td><td>—</td><td>55m 35s</td></tr>
+<tr><td>run time</td><td>—</td><td>—</td><td>31m 50s</td></tr>
+<tr class="grp"><td colspan="4">Requests</td></tr>
+<tr><td>model</td><td>48</td><td>169</td><td>217</td></tr>
+<tr><td>web_search</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>web_fetch</td><td>0</td><td>0</td><td>0</td></tr>
+<tr class="grp"><td colspan="4">Throughput</td></tr>
+<tr class="tp"><td>output tok/s</td><td>—</td><td>—</td><td>118.2</td></tr>
+</tbody>
+</table>
+<table class="usage">
+<thead><tr><th>Metric</th><th>Main</th><th>Subagents</th><th>Total</th></tr></thead>
+<tbody>
+<tr class="grp"><td colspan="4">Tokens</td></tr>
+<tr><td>input_tokens</td><td>112</td><td>338</td><td>450</td></tr>
+<tr><td>output_tokens</td><td>39,899</td><td>196,229</td><td>236,128</td></tr>
+<tr class="sub"><td>thinking_tokens</td><td>9,509</td><td>98,974</td><td>108,483</td></tr>
+<tr><td>cache_write</td><td>125,936</td><td>946,736</td><td>1,072,672</td></tr>
+<tr class="sub"><td>ephemeral_1h</td><td>125,936</td><td>0</td><td>125,936</td></tr>
+<tr class="sub"><td>ephemeral_5m</td><td>0</td><td>946,736</td><td>946,736</td></tr>
+<tr><td>cache_read</td><td>11,592,331</td><td>25,512,902</td><td>37,105,233</td></tr>
+</tbody>
+</table>
+</div><!-- /usage:IMPLEMENTATION_USAGE -->
       </article>
       <article class="panel-section">
         <h2 class="section-label">Detail</h2>
@@ -1347,26 +1375,26 @@
 
     <section class="panel" role="tabpanel"
              id="panel-usage" aria-labelledby="tab-usage" hidden>
-      <!-- usage:CYCLE_USAGE --><p class="section-timestamp">2 of 4 stages · 2 runs</p>
-<span class="chip usage">$10.14 · 34m 26s · 173,279 out</span>
+      <!-- usage:CYCLE_USAGE --><p class="section-timestamp">3 of 4 stages · 3 runs</p>
+<span class="chip usage">$28.02 · 1h 30m 01s · 409,407 out</span>
 <article class="panel-section">
 <h2 class="section-label">Cycle usage</h2>
 <div class="usage-scroll"><table class="usage">
 <thead><tr><th>Metric</th><th>Storm</th><th>Design</th><th>Plan</th><th>Implement</th><th>Total</th><th>Cost</th></tr></thead>
 <tbody>
 <tr class="grp"><td colspan="7">Tokens</td></tr>
-<tr><td>input</td><td>—</td><td>86</td><td>138</td><td>—</td><td>224</td><td>$0.00</td></tr>
-<tr><td>cache write 1h</td><td>—</td><td>108,071</td><td>6,400</td><td>—</td><td>114,471</td><td>$0.92</td></tr>
-<tr><td>cache write 5m</td><td>—</td><td>0</td><td>291,245</td><td>—</td><td>291,245</td><td>$1.46</td></tr>
-<tr><td>cache read</td><td>—</td><td>8,457,651</td><td>13,031,269</td><td>—</td><td>21,488,920</td><td>$4.30</td></tr>
-<tr><td>output</td><td>—</td><td>61,099</td><td>112,180</td><td>—</td><td>173,279</td><td>$3.47</td></tr>
-<tr class="sub"><td>thinking</td><td>—</td><td>32,277</td><td>63,399</td><td>—</td><td>95,676</td><td>—</td></tr>
-<tr><td>web searches</td><td>—</td><td>0</td><td>0</td><td>—</td><td>0</td><td>$0.00</td></tr>
-<tr class="tp"><td>cost</td><td>—</td><td>$3.78</td><td>$6.36</td><td>—</td><td></td><td>$10.14</td></tr>
+<tr><td>input</td><td>—</td><td>86</td><td>138</td><td>450</td><td>674</td><td>$0.00</td></tr>
+<tr><td>cache write 1h</td><td>—</td><td>108,071</td><td>6,400</td><td>125,936</td><td>240,407</td><td>$1.92</td></tr>
+<tr><td>cache write 5m</td><td>—</td><td>0</td><td>291,245</td><td>946,736</td><td>1,237,981</td><td>$6.19</td></tr>
+<tr><td>cache read</td><td>—</td><td>8,457,651</td><td>13,031,269</td><td>37,105,233</td><td>58,594,153</td><td>$11.72</td></tr>
+<tr><td>output</td><td>—</td><td>61,099</td><td>112,180</td><td>236,128</td><td>409,407</td><td>$8.19</td></tr>
+<tr class="sub"><td>thinking</td><td>—</td><td>32,277</td><td>63,399</td><td>108,483</td><td>204,159</td><td>—</td></tr>
+<tr><td>web searches</td><td>—</td><td>0</td><td>0</td><td>0</td><td>0</td><td>$0.00</td></tr>
+<tr class="tp"><td>cost</td><td>—</td><td>$3.78</td><td>$6.36</td><td>$17.89</td><td></td><td>$28.02</td></tr>
 <tr class="grp"><td colspan="7">Run</td></tr>
-<tr><td>model</td><td>—</td><td>opus-5-5</td><td>opus-5-5</td><td>—</td><td></td><td></td></tr>
-<tr><td>runs</td><td>—</td><td>1</td><td>1</td><td>—</td><td>2</td><td></td></tr>
-<tr><td>elapsed</td><td>—</td><td>14m 58s</td><td>19m 28s</td><td>—</td><td>34m 26s</td><td></td></tr>
+<tr><td>model</td><td>—</td><td>opus-5-5</td><td>opus-5-5</td><td>opus-5-5</td><td></td><td></td></tr>
+<tr><td>runs</td><td>—</td><td>1</td><td>1</td><td>1</td><td>3</td><td></td></tr>
+<tr><td>elapsed</td><td>—</td><td>14m 58s</td><td>19m 28s</td><td>55m 35s</td><td>1h 30m 01s</td><td></td></tr>
 </tbody>
 </table></div>
 <p class="usage-note">API list prices as of 2026-11-10, not subscription billing</p>
