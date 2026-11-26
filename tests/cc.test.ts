@@ -339,6 +339,38 @@ test('a personal skill named like one of the plugin skills passes through', asyn
   expect(text).toBe('engine: Request: sonnet')
 })
 
+// Each skill's body carries this line above `Request:` for where its hook does not run.
+const FALLBACK = [
+  ['cc-model', '/cc-model <model>', 'sonnet'],
+  ['cc-effort', '/cc-effort <low|medium|high|xhigh|max|auto>', 'high'],
+  ['cc-clear', '/cc-clear [prompt | /command args]', '/review 12'],
+] as const
+
+test('a skill body with the fallback line above Request: parses the request unchanged', async ($, on) => {
+  const { seen } = engine(on, { [SETTINGS]: '{}' })
+  const clock = mock.clock(on)
+  on('command.run', (_, e) => {
+    seen.ran.push(`/${e.command} ${e.args}`.trim())
+
+    return { text: '' }
+  })
+
+  const replies: string[] = []
+  for (const [name, usage, args] of FALLBACK) {
+    const fallback = `If this is all you received, the cc plugin's hooks did not run in this session: tell the person to type \`${usage}\` themselves and change nothing.`
+    const { text } = await $.skill.prompt({ skill: `cc:${name}`, text: `${fallback}\n\nRequest: ${args}`, source: 'plugin', pluginName: 'cc' })
+    replies.push(text)
+  }
+  await clock.settle()
+
+  expect(replies).toEqual([
+    "Switching this session's model to sonnet, for this session only. Reply in one line saying so.",
+    "Setting this session's effort to high, for this session only. Reply in one line saying so.",
+    'Clearing the context, then running: /review 12. Reply in one line saying so.',
+  ])
+  expect(seen.ran).toEqual(['/model sonnet', '/effort high', '/clear', '/review 12'])
+})
+
 const REPLIES = [
   ['/cc-model with no model', 'cc-model', '', 'Model: claude-opus-5-5\nUsage: /cc-model <model>: an alias (opus, sonnet, haiku, …) or a full model id'],
   ['/cc-model <model>', 'cc-model', ' sonnet ', "Switching this session's model to sonnet, for this session only."],
