@@ -92,7 +92,7 @@ Stages that fit a sanctioned non-red-first category are labeled with that catego
 7. Run TEST and confirm 16 pass with unchanged assertions. Run VALIDATE (`✔ Validation passed`, no `not type-checked` or `TS` line) and TYPE_CHECK (exit 0).
 
 **Definition of done:**
-- `hooks/register.ts` holds hook wiring only, importing `./jobs`, `./settings`, `./switch` and `./typed` by extensionless paths.
+- `hooks/register.ts` holds hook wiring only, importing the siblings it wires (`./switch`, `./typed`) by extensionless paths.
 - The four modules export the interfaces named above. Each in-memory flag (`queue`, `pendingSwitch`) lives in exactly one module.
 - `tests/fixture.ts` holds the fixture. `tests/cc.test.ts` keeps its 16 tests with their assertions untouched.
 - TEST 16/16, VALIDATE clean, TYPE_CHECK clean.
@@ -373,3 +373,7 @@ Batches run in order; a batch starts only when the previous one has fully landed
 | 5 | Stage 6, Stage 7 | parallel | **Disjoint files:** `skills/*/SKILL.md` and `tests/cc.test.ts` against `README.md` and `.claude-plugin/plugin.json`. **No symbol or string-keyed dependency:** the README documents names and registers none. **No shared registration point.** **Same base state:** both are green against Stage 5. **Category exclusions:** none applies, since config-only and docs are not excluded. **Security ordering:** no protection is involved. **No shared test resource:** Stage 7 runs no tests of its own. |
 
 **Critical path:** Stage 1 → Stage 3 → Stage 4 → Stage 5 → Stage 6 (5 of 7 stages).
+
+## Deviations from plan
+
+- **Stage 1, *Definition of done*.** The plan had `hooks/register.ts` importing `./jobs`, `./settings`, `./switch` and `./typed`. Its wiring uses only `acceptOwnSwitch` (`./switch`) and `isOwn`, `requestOf`, `startTyped` (`./typed`), so it imports those two; `jobs.ts` and `settings.ts` are reached through them. Importing the other two unused would be dead code. Stage 5 adds `./relaunch`.
