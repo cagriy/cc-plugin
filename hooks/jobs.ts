@@ -11,3 +11,7 @@ export function later($: EngineInterface, work: () => Promise<void>) {
     queue = queue.then(work).catch(error => $.ui.log(`failed: ${String(error)}`))
   })
 }
+
+export function messageOf(error: unknown) {
+  return error instanceof Error ? error.message : String(error)
+}

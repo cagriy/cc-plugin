@@ -1,6 +1,24 @@
-import type { CommandSpec, Register } from 'claude-code'
+import type { CommandSpec, Register, ToolSpec } from 'claude-code'
+import { messageOf } from './jobs'
+import { answerRelaunch } from './relaunch'
 import { acceptOwnSwitch } from './switch'
 import { isOwn, requestOf, startTyped } from './typed'
+
+// No `isDeferred`, so the tool waits behind ToolSearch; no `required` or
+// `enum`, so a bad input reaches the plugin's own refusal lines.
+const RELAUNCH: ToolSpec = {
+  name: 'relaunch',
+  description:
+    "Clears this conversation, optionally switches this session's model and effort, then runs a slash command as if the person typed it — all after the current turn ends. Use only when the person, or a skill's instructions, ask for a relaunch. Call it from the main session, at most once per turn, as the turn's last action. A result whose first line starts with `cc: queued` means the relaunch will happen: end your turn. Any other result means nothing was queued.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      command: { type: 'string', description: 'Slash command and arguments, as typed; starts with /; may span lines.' },
+      model: { type: 'string', description: 'Model alias or id; absent keeps the current model.' },
+      effort: { type: 'string', description: 'One of low, medium, high, xhigh, max; absent keeps the current effort.' },
+    },
+  },
+}
 
 const COMMANDS: readonly CommandSpec[] = [
   {
@@ -22,15 +40,18 @@ const COMMANDS: readonly CommandSpec[] = [
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    for (const command of COMMANDS) {
-      try {
-        await $.command.register(command)
-      } catch (error) {
-        $.ui.log(`cc: could not register /${command.name}: ${error instanceof Error ? error.message : String(error)}`)
-      }
-    }
+    // Each piece that fails is named; the session goes on without it.
+    const failed = (what: string) => (error: unknown) => $.ui.log(`cc: could not register ${what}: ${messageOf(error)}`)
+    await $.tool.register(RELAUNCH).catch(failed('mcp__cc__relaunch'))
+    for (const command of COMMANDS) await $.command.register(command).catch(failed(`/${command.name}`))
 
     return next(e)
+  })
+
+  on('tool.call', { tool: 'mcp__cc__relaunch' }, async ($, e) => {
+    const text = await answerRelaunch($, e)
+
+    return { result: { content: [{ type: 'text', text }], isError: !text.startsWith('cc: queued') } }
   })
 
   on('command.run', { command: ['cc-model', 'cc-effort', 'cc-clear'] }, async ($, e) => ({

@@ -1,4 +1,5 @@
 import type { EngineInterface } from 'claude-code'
+import { messageOf } from './jobs'
 
 type Settings = Record<string, unknown>
 
@@ -51,7 +52,7 @@ export async function restore($: EngineInterface, snap: Snapshot): Promise<Resto
   try {
     await $.fs.write(path, `${JSON.stringify(after, null, 2)}\n`)
   } catch (error) {
-    return { kind: 'failed', changed, cause: error instanceof Error ? error.message : String(error) }
+    return { kind: 'failed', changed, cause: messageOf(error) }
   }
 
   return { kind: 'restored' }

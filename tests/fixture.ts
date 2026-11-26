@@ -1,4 +1,4 @@
-import type { CommandSpec, On } from 'claude-code'
+import type { CommandSpec, McpToolResult, On, RegisteredToolSpec } from 'claude-code'
 import type { Engine } from 'claude-code/testing'
 import { mock } from 'claude-code/testing'
 
@@ -6,11 +6,24 @@ export const SETTINGS = '/cfg/settings.json'
 
 // Stands in for the engine beneath the plugin: a settings file in memory, the
 // built-in /model and /effort writing to it as an interactive session does,
-// and a record of every command, prompt, transcript line and registered
-// command. `writeDenied` refuses every settings write with that reason;
-// `denyRegister` refuses registering that name.
-export function engine(on: On, files: Record<string, string>, options: { writeDenied?: string; denyRegister?: string } = {}) {
-  const seen = { ran: [] as string[], prompts: [] as string[], logs: [] as string[], registered: [] as CommandSpec[] }
+// and a record of every command, prompt, transcript line, settings read and
+// registered command or tool. `writeDenied` refuses every settings write with
+// that reason; `modelDenied` refuses reading the session model; `denyRegister`
+// refuses registering that name; `commands` are the names the command list
+// holds, and without them listing rejects.
+export function engine(
+  on: On,
+  files: Record<string, string>,
+  options: { writeDenied?: string; modelDenied?: string; denyRegister?: string; commands?: readonly string[] } = {},
+) {
+  const seen = {
+    ran: [] as string[],
+    prompts: [] as string[],
+    logs: [] as string[],
+    reads: [] as string[],
+    registered: [] as CommandSpec[],
+    tools: [] as RegisteredToolSpec[],
+  }
   const model = { id: 'claude-opus-5-5' }
   const save = (patch: Record<string, unknown>) => {
     const old = files[SETTINGS] === undefined ? {} : JSON.parse(files[SETTINGS])
@@ -19,6 +32,7 @@ export function engine(on: On, files: Record<string, string>, options: { writeDe
 
   mock.env(on, { CLAUDE_CONFIG_DIR: '/cfg' })
   on('fs.read', (_, e) => {
+    seen.reads.push(e.path)
     const text = files[e.path]
 
     return text === undefined ? { deny: `ENOENT: ${e.path}` } : { value: text }
@@ -29,7 +43,7 @@ export function engine(on: On, files: Record<string, string>, options: { writeDe
 
     return { value: undefined }
   })
-  on('session.model', () => ({ value: model.id }))
+  on('session.model', () => (options.modelDenied === undefined ? { value: model.id } : { deny: options.modelDenied }))
   on('ui.log', (_, e) => {
     seen.logs.push(e.text)
 
@@ -49,6 +63,16 @@ export function engine(on: On, files: Record<string, string>, options: { writeDe
 
     return { value: { command: e.name } }
   })
+  on('tool.register', (_, e) => {
+    if (e.name === options.denyRegister) return { deny: 'blocked' }
+    seen.tools.push(e)
+
+    return { value: { tool: `mcp__cc__${e.name}` } }
+  })
+  const { commands } = options
+  if (commands !== undefined) {
+    on('command.list', () => ({ value: commands.map(name => ({ name, description: '', source: 'plugin' as const })) }))
+  }
 
   return { seen, model, save }
 }
@@ -66,6 +90,15 @@ export function skill($: Engine, name: string, args = '') {
 // A command run as the person typed it at the prompt.
 export function typed($: Engine, name: string, args = '') {
   return $.command.run({ command: name, args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
+}
+
+// A call of the relaunch tool as the model makes one; `agentId` names the
+// subagent's loop it came from.
+export async function relaunch($: Engine, input: { command?: unknown; model?: unknown; effort?: unknown; agentId?: string }) {
+  const { result } = await $.tool.call({ tool: 'mcp__cc__relaunch', ...input })
+  const { content, isError } = result as McpToolResult
+
+  return { text: content.map(block => block.text).join('\n'), isError }
 }
 
 export function preModelSwitch(isWarm: boolean) {

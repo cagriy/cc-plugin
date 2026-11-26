@@ -1,4 +1,5 @@
 import type { ClassicEventOf, ClassicResultOf, EngineInterface } from 'claude-code'
+import { messageOf } from './jobs'
 import { restore, snapshot, type RestoreOutcome } from './settings'
 
 export type SwitchOutcome = { applied: boolean; output: string; restore: RestoreOutcome; cacheUsd?: number }
@@ -18,7 +19,7 @@ export async function switchForSession($: EngineInterface, command: 'model' | 'e
     .run({ command, args: value })
     .then(
       ({ text = '' }) => ({ output: text, isConfirmed: CONFIRMED.test(text) }),
-      (error: unknown) => ({ output: error instanceof Error ? error.message : String(error), isConfirmed: false }),
+      (error: unknown) => ({ output: messageOf(error), isConfirmed: false }),
     )
     .finally(() => {
       pendingSwitch = undefined
