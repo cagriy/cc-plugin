@@ -966,7 +966,7 @@
         </span>
         <span class="step-label">Plan</span>
       </li>
-      <li class="step" data-stage="implement" data-state="pending">
+      <li class="step" data-stage="implement" data-state="complete">
         <span class="step-indicator" aria-hidden="true">
           <span class="step-check">&#10003;</span>
           <span class="step-number">4</span>
@@ -1278,16 +1278,70 @@
 
     <section class="panel" role="tabpanel"
              id="panel-implementation" aria-labelledby="tab-implementation" hidden>
-      <p class="section-timestamp">Awaiting /feature-implement</p>
+      <p class="section-timestamp">Updated 2026-11-26 06:32 UTC</p>
       <!-- usage:IMPLEMENTATION_USAGE_CHIP --><!-- /usage:IMPLEMENTATION_USAGE_CHIP -->
       <article class="panel-section">
         <h2 class="section-label">Highlights</h2>
-        <div class="bullets"><p class="empty">Not yet filled — pending /feature-implement.</p></div>
+        <div class="bullets"><ul>
+          <li>Stages completed: 7/7</li>
+          <li>Tests: 79/79 pass across 4 files</li>
+          <li>Design coverage: 12/12 requirements</li>
+          <li>Validate and type check: clean</li>
+          <li>Pre-existing failures excluded: None</li>
+          <li>Dead-code orphans removed: None (no analyzer configured)</li>
+          <li>Deviations from plan: 10, all recorded in the plan</li>
+          <li>Parallel: Stages 2∥3 and 6∥7 built in worktrees, no conflicts</li>
+          <li>Final stage commit: 15113ea</li>
+          <li>Pending: hands-on acceptance under Max and Team profiles</li>
+        </ul></div>
         <!-- usage:IMPLEMENTATION_USAGE --><!-- /usage:IMPLEMENTATION_USAGE -->
       </article>
       <article class="panel-section">
         <h2 class="section-label">Detail</h2>
-        <div class="prose"><p class="empty">Not yet filled — pending /feature-implement.</p></div>
+        <div class="prose">
+          <h3>Stages completed</h3>
+          <ul>
+            <li>Stage 1 — Split register.ts into modules; hoist the test fixture — 98a3188</li>
+            <li>Stage 2 — Relaunch request parsing (hooks/request.ts) — d8db2e6 (parallel, batch 2)</li>
+            <li>Stage 3 — Switch failure outcomes — 2a0aa2a (parallel, batch 2)</li>
+            <li>Stage 4 — Typed commands /cc-model, /cc-effort, /cc-clear — 5db60c4</li>
+            <li>Stage 5 — The relaunch tool mcp__cc__relaunch — 44cc9d2</li>
+            <li>Stage 6 — Model-only skills with a fallback line — 28951fc (parallel, batch 5)</li>
+            <li>Stage 7 — README and manifest description — 15113ea (parallel, batch 5)</li>
+          </ul>
+          <h3>Tests &amp; lint</h3>
+          <p><code>claude plugin test .</code>: 79 pass, 0 fail (cc 44: 17 action tests on both paths, 6 reply-table tests, 4 others; request 12; relaunch 19; register 4). <code>claude plugin validate .</code>: passed, type-checked, only the baseline ICON_MISSING warning. <code>tsc -p .</code>: clean. Baseline failures excluded: none.</p>
+          <h3>Design coverage</h3>
+          <table>
+            <tr><th>Req</th><th>Verified by</th></tr>
+            <tr><td>R1 Registration</td><td>register.test.ts (4 tests)</td></tr>
+            <tr><td>R2 Acknowledgement</td><td>relaunch: valid call queued; request: queuedLine</td></tr>
+            <tr><td>R3 Refusals, in order</td><td>request: R3.3–R3.6 and rule order; relaunch: subagent, already queued, session checks first, unknown command</td></tr>
+            <tr><td>R4 Execution</td><td>relaunch: clear → model → effort → command; multi-line arguments</td></tr>
+            <tr><td>R5 No dialog</td><td>relaunch: cache confirmation accepted; clear runs first</td></tr>
+            <tr><td>R6 Session only</td><td>relaunch: saved defaults kept, restore-failed line; cc: restore tests on both paths</td></tr>
+            <tr><td>R7 Partial failure</td><td>relaunch: refused model, rejected model run</td></tr>
+            <tr><td>R8 Abandon line</td><td>relaunch: failed clear, command that cannot run</td></tr>
+            <tr><td>R9 One at a time</td><td>relaunch: second call, two calls together, flag freed after each failure</td></tr>
+            <tr><td>R10 Typed commands</td><td>cc: 17 action tests × skill/command paths; reply table</td></tr>
+            <tr><td>R11 Model-only skills</td><td>cc: fallback-line guard; SKILL.md user-invocable: false</td></tr>
+            <tr><td>R12 No data kept</td><td>request: displayCommand cap; relaunch: long command shown by 119 characters</td></tr>
+          </table>
+          <h3>Deviations from plan</h3>
+          <ul>
+            <li>Stage 1: register.ts imports only ./switch and ./typed.</li>
+            <li>Stage 3: a fourth test pins the restore on a rejected run; applied is true whenever the restore found a change.</li>
+            <li>Stage 4: one any-of command.run hook serves all three commands; two twins strengthened.</li>
+            <li>Stage 5: messageOf hoisted into jobs.ts (settings.ts and switch.ts now depend on it); two extra relaunch tests; relaunch built-in stand-ins local to relaunch.test.ts; registration via .catch per call.</li>
+          </ul>
+          <h3>Notes</h3>
+          <ul>
+            <li>main is 13 commits ahead of origin/main, this tracker commit included; nothing pushed.</li>
+            <li>Version stays 0.1.1; the 0.2.0 bump belongs to the release.</li>
+            <li>Hands-on acceptance (brief's 8 criteria, two relaunches in a row, unknown command refused) remains for the person under both profiles. Criterion 5 under Team decides the README's settings-write bullet.</li>
+            <li>No dead-code analyzer configured; knip is the candidate for TypeScript.</li>
+          </ul>
+        </div>
       </article>
     </section>
 
