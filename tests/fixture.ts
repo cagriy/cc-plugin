@@ -6,8 +6,9 @@ export const SETTINGS = '/cfg/settings.json'
 
 // Stands in for the engine beneath the plugin: a settings file in memory, the
 // built-in /model and /effort writing to it as an interactive session does,
-// and a record of every command, prompt and transcript line.
-export function engine(on: On, files: Record<string, string>) {
+// and a record of every command, prompt and transcript line. `writeDenied`
+// refuses every settings write with that reason.
+export function engine(on: On, files: Record<string, string>, options: { writeDenied?: string } = {}) {
   const seen = { ran: [] as string[], prompts: [] as string[], logs: [] as string[] }
   const model = { id: 'claude-opus-5-5' }
   const save = (patch: Record<string, unknown>) => {
@@ -22,6 +23,7 @@ export function engine(on: On, files: Record<string, string>) {
     return text === undefined ? { deny: `ENOENT: ${e.path}` } : { value: text }
   })
   on('fs.write', (_, e) => {
+    if (options.writeDenied !== undefined) return { deny: options.writeDenied }
     files[e.path] = e.text
 
     return { value: undefined }

@@ -57,6 +57,79 @@ test('/cc-model reports nothing when the built-in refuses the model', async ($, 
   expect(seen.logs).toEqual([])
 })
 
+test('/cc-model reports a saved default it could not restore', async ($, on) => {
+  const files: Record<string, string> = { [SETTINGS]: JSON.stringify({ model: 'opus[1m]' }, null, 2) }
+  const { seen, save } = engine(on, files, { writeDenied: 'EACCES' })
+  const clock = mock.clock(on)
+  on('command.run', (_, e) => {
+    save({ model: e.args })
+
+    return { text: 'Set model to Sonnet 5.5 and saved as your default for new sessions' }
+  })
+
+  await skill($, 'cc-model', 'sonnet')
+  await clock.settle()
+
+  expect(seen.logs).toHaveLength(1)
+  expect(seen.logs[0]).toMatch(/^cc: saved default changed and could not be restored \(.*EACCES.*\): model is now "sonnet"\.$/)
+})
+
+test('/cc-effort caps each value in the restore-failed line', async ($, on) => {
+  const files: Record<string, string> = { [SETTINGS]: JSON.stringify({ effortLevel: 'xhigh' }, null, 2) }
+  const { seen } = engine(on, files, { writeDenied: 'EACCES' })
+  const clock = mock.clock(on)
+  const modelSettings = {
+    'claude-opus-5-5': { effortLevel: 'low', autoCompactWindow: 400000 },
+    'claude-sonnet-5-5': { effortLevel: 'high', autoCompactWindow: 400000 },
+  }
+  const json = JSON.stringify(modelSettings)
+  on('command.run', () => {
+    // Replaces the file, so the saved effortLevel is removed.
+    files[SETTINGS] = JSON.stringify({ modelSettings }, null, 2)
+
+    return { text: 'Set effort level to low (saved as your default for new sessions)' }
+  })
+
+  await skill($, 'cc-effort', 'low')
+  await clock.settle()
+
+  expect(json.length).toBeGreaterThan(120)
+  expect(seen.logs).toHaveLength(1)
+  expect(seen.logs[0]).toMatch(/^cc: saved default changed and could not be restored \(.*EACCES.*\): /)
+  expect(seen.logs[0]).toEndWith(`): effortLevel is now absent, modelSettings is now ${json.slice(0, 119)}….`)
+})
+
+test('/cc-model stays silent when the built-in run is rejected', async ($, on) => {
+  const { seen } = engine(on, { [SETTINGS]: '{}' })
+  const clock = mock.clock(on)
+  on('command.run', (_, e, next) => next(e))
+
+  await skill($, 'cc-model', 'sonnet')
+  await clock.settle()
+  const { permissionDecision } = await $.classic.PreModelSwitch(preModelSwitch(true))
+
+  expect(seen.logs).toEqual([])
+  expect(permissionDecision).toBeUndefined()
+})
+
+test('/cc-model restores the saved default when its run is rejected after the built-in saved', async ($, on) => {
+  const files: Record<string, string> = { [SETTINGS]: JSON.stringify({ model: 'opus[1m]' }, null, 2) }
+  const { seen, model, save } = engine(on, files)
+  const clock = mock.clock(on)
+  on('command.run', (_, e, next) => {
+    model.id = 'claude-sonnet-5-5'
+    save({ model: e.args })
+
+    return next(e)
+  })
+
+  await skill($, 'cc-model', 'sonnet')
+  await clock.settle()
+
+  expect(JSON.parse(files[SETTINGS] ?? '')).toEqual({ model: 'opus[1m]' })
+  expect(seen.logs).toEqual(['claude-sonnet-5-5 for this session only; saved default unchanged.'])
+})
+
 test('only the /model the plugin queued has its cache confirmation accepted', async ($, on) => {
   const { seen } = engine(on, { [SETTINGS]: '{}' })
   const clock = mock.clock(on)

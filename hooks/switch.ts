@@ -14,15 +14,25 @@ export async function switchForSession($: EngineInterface, command: 'model' | 'e
   const snap = await snapshot($)
   const quote: { requested: string; cacheUsd?: number } = { requested: value }
   if (command === 'model') pendingSwitch = quote
-  const { text } = await $.command.run({ command, args: value }).finally(() => {
-    pendingSwitch = undefined
-  })
-  const output = text ?? ''
+  const run = await $.command
+    .run({ command, args: value })
+    .then(
+      ({ text = '' }) => ({ output: text, isConfirmed: CONFIRMED.test(text) }),
+      (error: unknown) => ({ output: error instanceof Error ? error.message : String(error), isConfirmed: false }),
+    )
+    .finally(() => {
+      pendingSwitch = undefined
+    })
+  // A run can reject after the built-in saved, so the restore runs regardless.
   const restored = await restore($, snap)
   // Nothing saved may only mean the value was already the default.
-  const applied = restored.kind === 'restored' || restored.kind === 'failed' || CONFIRMED.test(output)
+  const applied = restored.kind === 'restored' || restored.kind === 'failed' || run.isConfirmed
 
-  return { applied, output, restore: restored, cacheUsd: quote.cacheUsd }
+  return { applied, output: run.output, restore: restored, cacheUsd: quote.cacheUsd }
+}
+
+function capValue(text: string) {
+  return text.length > 120 ? `${text.slice(0, 119)}…` : text
 }
 
 export async function reportSwitch($: EngineInterface, command: 'model' | 'effort', value: string, outcome: SwitchOutcome) {
@@ -30,7 +40,14 @@ export async function reportSwitch($: EngineInterface, command: 'model' | 'effor
     $.ui.log(`${outcome.restore.path} is not valid JSON; the built-in may have saved ${value} as your default.`)
     return
   }
-  if (!outcome.applied || outcome.restore.kind === 'failed') return
+  if (outcome.restore.kind === 'failed') {
+    const changes = Object.entries(outcome.restore.changed).map(
+      ([key, now]) => `${key} is now ${now === undefined ? 'absent' : capValue(JSON.stringify(now))}`,
+    )
+    $.ui.log(`cc: saved default changed and could not be restored (${outcome.restore.cause}): ${changes.join(', ')}.`)
+    return
+  }
+  if (!outcome.applied) return
 
   const shown = command === 'model' ? await $.session.model() : value
   const cost = outcome.cacheUsd === undefined ? '' : `; accepted the cache rebuild (~$${outcome.cacheUsd.toFixed(2)})`

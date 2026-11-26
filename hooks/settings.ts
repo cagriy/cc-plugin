@@ -41,13 +41,18 @@ export async function restore($: EngineInterface, snap: Snapshot): Promise<Resto
   if (before === undefined) return { kind: 'invalid', path }
   const after = await readSettings($, path)
   if (after === undefined) return { kind: 'unchanged' }
-  const changed = SAVED_KEYS.filter(key => JSON.stringify(after[key]) !== JSON.stringify(before[key]))
-  if (changed.length === 0) return { kind: 'unchanged' }
-  for (const key of changed) {
+  const keys = SAVED_KEYS.filter(key => JSON.stringify(after[key]) !== JSON.stringify(before[key]))
+  if (keys.length === 0) return { kind: 'unchanged' }
+  const changed = Object.fromEntries(keys.map(key => [key, after[key]]))
+  for (const key of keys) {
     if (key in before) after[key] = before[key]
     else delete after[key]
   }
-  await $.fs.write(path, `${JSON.stringify(after, null, 2)}\n`)
+  try {
+    await $.fs.write(path, `${JSON.stringify(after, null, 2)}\n`)
+  } catch (error) {
+    return { kind: 'failed', changed, cause: error instanceof Error ? error.message : String(error) }
+  }
 
   return { kind: 'restored' }
 }
